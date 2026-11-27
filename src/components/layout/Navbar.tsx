@@ -12,6 +12,7 @@ import {
   Crown,
   ChevronDown
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 interface NavbarProps {
   user?: {
@@ -27,6 +28,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null, onLogout }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const location = useLocation();
+  const { goToCreateWedding } = useAuth();
 
   const navLinks = [
     { name: 'Trang chủ', path: '/' },
@@ -126,14 +128,17 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null, onLogout }) => {
                       Quản lý thiệp của tôi
                     </Link>
 
-                    <Link
-                      to="/kho-giao-dien"
-                      onClick={() => setIsUserDropdownOpen(false)}
-                      className="flex items-center px-4 py-2 text-sm text-rose-dark hover:bg-rose-surface hover:text-rose-primary transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsUserDropdownOpen(false);
+                        void goToCreateWedding();
+                      }}
+                      className="w-full flex items-center px-4 py-2 text-sm text-rose-dark hover:bg-rose-surface hover:text-rose-primary transition-colors"
                     >
                       <PlusCircle className="w-4 h-4 mr-2.5 text-rose-muted" />
                       Tạo thiệp mới
-                    </Link>
+                    </button>
 
                     <Link
                       to="/bang-gia"
@@ -175,13 +180,14 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null, onLogout }) => {
                   </span>
                 </Link>
 
-                <Link
-                  to="/kho-giao-dien"
+                <button
+                  type="button"
+                  onClick={() => void goToCreateWedding()}
                   className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-rose-primary hover:bg-rose-accent shadow-md shadow-rose-primary/25 hover:shadow-lg hover:shadow-rose-primary/35 transition-all duration-300 hover:-translate-y-0.5"
                 >
                   <Sparkles className="w-4 h-4 mr-1.5" />
                   Tạo thiệp ngay
-                </Link>
+                </button>
               </div>
             )}
           </div>
@@ -268,13 +274,16 @@ export const Navbar: React.FC<NavbarProps> = ({ user = null, onLogout }) => {
                   Đăng nhập / Đăng ký
                 </Link>
 
-                <Link
-                  to="/kho-giao-dien"
-                  onClick={closeMenu}
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMenu();
+                    void goToCreateWedding();
+                  }}
                   className="block w-full text-center px-4 py-3 rounded-xl text-base font-semibold text-white bg-rose-primary shadow-md shadow-rose-primary/25"
                 >
                   Tạo thiệp miễn phí ngay
-                </Link>
+                </button>
               </div>
             )}
           </div>

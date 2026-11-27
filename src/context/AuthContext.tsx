@@ -21,6 +21,7 @@ interface AuthContextType {
   pendingTemplate: Template | null;
   openAuthModal: (template?: Template) => void;
   closeAuthModal: () => void;
+  goToCreateWedding: (templateCode?: string) => Promise<void>;
   handleCreateWithTemplate: (template: Template) => void;
 }
 
@@ -147,12 +148,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setPendingTemplate(null);
   };
 
-  const handleCreateWithTemplate = (template: Template) => {
-    if (!user) {
-      openAuthModal(template);
-    } else {
-      navigate(`/chinh-sua/new?template=${template.code}`);
+  /**
+   * Auth-guarded navigation to /chinh-sua/new (with optional ?template=)
+   */
+  const goToCreateWedding = async (templateCode?: string) => {
+    let isAuthenticated = Boolean(user);
+
+    if (isSupabaseConfigured()) {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      isAuthenticated = Boolean(session?.user || user);
     }
+
+    const templateQuery = templateCode
+      ? `template=${encodeURIComponent(templateCode)}`
+      : '';
+
+    if (isAuthenticated) {
+      navigate(templateQuery ? `/chinh-sua/new?${templateQuery}` : '/chinh-sua/new');
+    } else {
+      const redirectParam = encodeURIComponent('/chinh-sua/new');
+      const fullQuery = templateQuery
+        ? `redirect=${redirectParam}&${templateQuery}`
+        : `redirect=${redirectParam}`;
+      navigate(`/dang-nhap?${fullQuery}`);
+    }
+  };
+
+  const handleCreateWithTemplate = (template: Template) => {
+    void goToCreateWedding(template.code);
   };
 
   return (
@@ -166,6 +191,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         pendingTemplate,
         openAuthModal,
         closeAuthModal,
+        goToCreateWedding,
         handleCreateWithTemplate,
       }}
     >

@@ -7,6 +7,8 @@ interface GiftBoxSectionProps {
   groomName: string;
   brideName: string;
   accentColor?: string;
+  thankYouFont?: string;
+  accountNameFont?: string;
 }
 
 export const GiftBoxSection: React.FC<GiftBoxSectionProps> = ({
@@ -14,6 +16,8 @@ export const GiftBoxSection: React.FC<GiftBoxSectionProps> = ({
   groomName,
   brideName,
   accentColor = '#E11D48',
+  thankYouFont,
+  accountNameFont,
 }) => {
   const [copiedKey, setCopiedKey] = useState<'groom' | 'bride' | null>(null);
 
@@ -58,7 +62,10 @@ export const GiftBoxSection: React.FC<GiftBoxSectionProps> = ({
         </span>
 
         <div>
-          <h3 className="font-serif text-xl font-bold text-rose-dark">
+          <h3
+            className="text-xl font-bold text-rose-dark"
+            style={accountNameFont ? { fontFamily: accountNameFont } : undefined}
+          >
             {info.account_name}
           </h3>
           <p className="text-xs text-rose-muted mt-0.5">
@@ -66,7 +73,6 @@ export const GiftBoxSection: React.FC<GiftBoxSectionProps> = ({
           </p>
         </div>
 
-        {/* QR Code Container */}
         <div className="w-48 h-48 mx-auto p-2.5 bg-white rounded-2xl border-2 border-dashed border-rose-cherry shadow-sm flex items-center justify-center">
           {info.qr_url ? (
             <img
@@ -80,7 +86,6 @@ export const GiftBoxSection: React.FC<GiftBoxSectionProps> = ({
           )}
         </div>
 
-        {/* Account Number & Copy Button */}
         <div className="pt-1 space-y-2">
           <p
             className="text-base font-mono font-bold tracking-wider"
@@ -126,10 +131,14 @@ export const GiftBoxSection: React.FC<GiftBoxSectionProps> = ({
           Hộp mừng cưới
         </span>
         <h2 className="font-serif text-3xl sm:text-4xl font-bold text-rose-dark">
-          Gửi Quà Mừng & Lời Chúc Phúc
+          Gửi Quà Mừng &amp; Lời Chúc Phúc
         </h2>
-        <p className="text-xs sm:text-sm text-rose-muted max-w-md mx-auto">
-          Sự hiện diện và tình cảm của Quý Khách là món quà vô giá đối với gia đình chúng mình!
+        <p
+          className="text-xs sm:text-sm text-rose-muted max-w-md mx-auto"
+          style={thankYouFont ? { fontFamily: thankYouFont } : undefined}
+        >
+          {bankInfo?.thank_you_note ||
+            'Sự hiện diện và tình cảm của Quý Khách là món quà vô giá đối với gia đình chúng mình!'}
         </p>
       </div>
 

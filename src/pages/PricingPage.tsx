@@ -1,17 +1,17 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Check, X, Crown, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export const PricingPage: React.FC = () => {
-  const { user, openAuthModal } = useAuth();
+  const { user, goToCreateWedding } = useAuth();
   const navigate = useNavigate();
 
   const handlePlanSelect = () => {
     if (user) {
       navigate('/quan-ly');
     } else {
-      openAuthModal();
+      void goToCreateWedding();
     }
   };
 
@@ -86,12 +86,13 @@ export const PricingPage: React.FC = () => {
             </ul>
           </div>
 
-          <Link
-            to="/kho-giao-dien"
+          <button
+            type="button"
+            onClick={() => void goToCreateWedding()}
             className="mt-8 block w-full text-center py-3 px-4 rounded-full text-sm font-semibold text-rose-primary bg-rose-surface hover:bg-rose-cherry/40 transition-colors"
           >
             Bắt đầu miễn phí
-          </Link>
+          </button>
         </div>
 
         {/* Gói BASIC (Tiết kiệm) */}

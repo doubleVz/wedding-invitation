@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Heart, Sparkles, Lock, Mail, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -7,6 +7,17 @@ import { useAuth } from '../context/AuthContext';
 export const AuthPage: React.FC = () => {
   const { setUser } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const redirectPath = searchParams.get('redirect') || '/quan-ly';
+  const templateCode = searchParams.get('template');
+
+  const resolveDestination = () => {
+    if (!templateCode) return redirectPath;
+    const separator = redirectPath.includes('?') ? '&' : '?';
+    return `${redirectPath}${separator}template=${encodeURIComponent(templateCode)}`;
+  };
+
   const [isRegister, setIsRegister] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,10 +29,10 @@ export const AuthPage: React.FC = () => {
     e.preventDefault();
     setLoading(true);
     setMessage(null);
+    const destination = resolveDestination();
 
     try {
       if (!isSupabaseConfigured()) {
-        // Offline / unconfigured Supabase demo mode
         setUser({
           id: 'demo-user-01',
           email: email || 'viet.nhuy@rosewedding.vn',
@@ -32,10 +43,10 @@ export const AuthPage: React.FC = () => {
         setMessage({
           type: 'success',
           text: isRegister
-            ? 'Đăng ký thành công (Chế độ Demo)! Đang chuyển sang trang Quản lý...'
-            : 'Đăng nhập thành công (Chế độ Demo)! Đang chuyển sang trang Quản lý...',
+            ? 'Đăng ký thành công! Đang mở trình thiết kế thiệp...'
+            : 'Đăng nhập thành công! Đang chuyển hướng...',
         });
-        setTimeout(() => navigate('/quan-ly'), 600);
+        setTimeout(() => navigate(destination, { replace: true }), 450);
         return;
       }
 
@@ -60,11 +71,11 @@ export const AuthPage: React.FC = () => {
         setMessage({
           type: 'success',
           text: data.session
-            ? 'Đăng ký thành công! Đang chuyển sang trang Quản lý thiệp...'
-            : 'Đăng ký thành công! Vui lòng kiểm tra email xác nhận (nếu bật xác thực email) hoặc đăng nhập ngay.',
+            ? 'Đăng ký thành công! Đang chuyển sang trình tạo thiệp...'
+            : 'Đăng ký thành công! Vui lòng kiểm tra email xác nhận hoặc đăng nhập ngay.',
         });
         if (data.session) {
-          setTimeout(() => navigate('/quan-ly'), 700);
+          setTimeout(() => navigate(destination, { replace: true }), 450);
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
@@ -81,9 +92,9 @@ export const AuthPage: React.FC = () => {
         });
         setMessage({
           type: 'success',
-          text: 'Đăng nhập thành công!',
+          text: 'Đăng nhập thành công! Đang chuyển hướng...',
         });
-        setTimeout(() => navigate('/quan-ly'), 500);
+        setTimeout(() => navigate(destination, { replace: true }), 400);
       }
     } catch (err: any) {
       setMessage({
@@ -103,10 +114,11 @@ export const AuthPage: React.FC = () => {
 
     setLoading(true);
     setMessage(null);
+    const destination = resolveDestination();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}${window.location.pathname}#/quan-ly`,
+        redirectTo: `${window.location.origin}${window.location.pathname}#${destination}`,
       },
     });
     if (error) {
@@ -119,6 +131,7 @@ export const AuthPage: React.FC = () => {
   };
 
   const handleDemoLogin = () => {
+    const destination = resolveDestination();
     setUser({
       id: 'demo-user-01',
       email: 'viet.nhuy@rosewedding.vn',
@@ -130,9 +143,9 @@ export const AuthPage: React.FC = () => {
     });
     setMessage({
       type: 'success',
-      text: 'Đã đăng nhập nhanh với tài khoản Demo VIP!',
+      text: 'Đã đăng nhập nhanh với tài khoản Demo VIP! Đang mở trang tạo thiệp...',
     });
-    setTimeout(() => navigate('/quan-ly'), 450);
+    setTimeout(() => navigate(destination, { replace: true }), 350);
   };
 
   return (
@@ -164,21 +177,31 @@ export const AuthPage: React.FC = () => {
           <div className="relative z-10 pt-6 space-y-2.5 border-t border-white/25 text-xs text-pink-50">
             <div className="flex items-center space-x-2">
               <CheckCircle2 className="w-4 h-4 text-pink-200 shrink-0" />
-              <span>Trình chỉnh sửa trực quan kèm Live Preview</span>
+              <span>Thiết kế Gate mở thiệp &amp; cây khối nội dung trực quan</span>
             </div>
             <div className="flex items-center space-x-2">
               <CheckCircle2 className="w-4 h-4 text-pink-200 shrink-0" />
-              <span>Tự động tạo link mời cá nhân cho từng khách</span>
+              <span>Tùy chọn hàng chục Font chữ Việt hóa nghệ thuật</span>
             </div>
             <div className="flex items-center space-x-2">
               <CheckCircle2 className="w-4 h-4 text-pink-200 shrink-0" />
-              <span>Lưu trữ ảnh cưới &amp; lời chúc an toàn trọn đời</span>
+              <span>Lưu trữ ảnh cưới &amp; lời chúc an toàn trên Supabase</span>
             </div>
           </div>
         </div>
 
         {/* Right Column: Supabase Auth Form */}
         <div className="md:col-span-7 p-8 sm:p-12 flex flex-col justify-center">
+          {searchParams.get('redirect') && (
+            <div className="mb-5 px-4 py-2.5 rounded-2xl bg-rose-surface border border-rose-cherry text-xs text-rose-primary font-medium flex items-center">
+              <Sparkles className="w-4 h-4 mr-2 shrink-0" />
+              <span>
+                Đăng nhập để mở ngay trình tạo thiệp mới
+                {templateCode ? ` với mẫu ${templateCode}` : ''}.
+              </span>
+            </div>
+          )}
+
           <div className="flex items-center p-1 bg-rose-surface rounded-2xl mb-7 border border-rose-border max-w-xs">
             <button
               type="button"
@@ -217,7 +240,7 @@ export const AuthPage: React.FC = () => {
             <p className="text-xs text-rose-muted mt-1">
               {isRegister
                 ? 'Điền thông tin để bắt đầu thiết kế thiệp cưới qua Supabase Auth'
-                : 'Đăng nhập để quản lý thiệp cưới, khách mời và lời chúc'}
+                : 'Đăng nhập để tạo mới hoặc quản lý thiệp cưới của bạn'}
             </p>
           </div>
 
@@ -301,7 +324,6 @@ export const AuthPage: React.FC = () => {
             </button>
           </form>
 
-          {/* Google OAuth & Demo Divider */}
           <div className="my-5 flex items-center gap-3">
             <div className="h-px flex-1 bg-rose-border" />
             <span className="text-[11px] text-rose-muted uppercase tracking-wider">Hoặc</span>

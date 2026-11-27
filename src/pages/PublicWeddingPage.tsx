@@ -15,7 +15,8 @@ import confetti from 'canvas-confetti';
 import { SEED_COUPLES } from '../lib/seedData';
 import { Wedding } from '../types/database';
 import { getWeddingBySlug } from '../lib/weddingService';
-import { EnvelopeCover } from '../components/wedding/EnvelopeCover';
+import { InvitationGate } from '../components/common/InvitationGate';
+import { GlobalEffectsLayer } from '../components/common/GlobalEffectsLayer';
 import { RsvpModal } from '../components/wedding/RsvpModal';
 import { WeddingThemeRenderer } from '../wedding-themes/themeConfig';
 
@@ -33,13 +34,14 @@ export const PublicWeddingPage: React.FC = () => {
     return templateOverride ? { ...found, template_code: templateOverride } : found;
   });
 
-  const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
+  const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(
+    () => wedding.gate_config?.enabled === false
+  );
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [isRsvpOpen, setIsRsvpOpen] = useState(false);
   const [hasCopiedLink, setHasCopiedLink] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Load wedding data from Supabase when configured, fallback to SEED_COUPLES
   useEffect(() => {
     let active = true;
     window.scrollTo(0, 0);
@@ -48,9 +50,13 @@ export const PublicWeddingPage: React.FC = () => {
       if (slug) {
         const found = await getWeddingBySlug(slug);
         if (found && active) {
-          setWedding(
-            templateOverride ? { ...found, template_code: templateOverride } : found
-          );
+          const next = templateOverride
+            ? { ...found, template_code: templateOverride }
+            : found;
+          setWedding(next);
+          if (next.gate_config?.enabled === false) {
+            setIsEnvelopeOpen(true);
+          }
           return;
         }
       }
@@ -69,7 +75,6 @@ export const PublicWeddingPage: React.FC = () => {
     };
   }, [slug, templateOverride]);
 
-  // Music toggle handler
   const toggleMusic = async () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -82,13 +87,11 @@ export const PublicWeddingPage: React.FC = () => {
         await audio.play();
         setIsPlayingMusic(true);
       } catch {
-        // Ignore browser autoplay rejection if triggered outside gesture
         setIsPlayingMusic(false);
       }
     }
   };
 
-  // Envelope open handler (user gesture starts music + celebratory confetti)
   const handleOpenEnvelope = async () => {
     setIsEnvelopeOpen(true);
 
@@ -122,17 +125,24 @@ export const PublicWeddingPage: React.FC = () => {
     }
   };
 
-  const accentColor =
+  const defaultAccent =
     wedding.template_code === 'VIP-03' || wedding.template_code === 'FREE-03'
       ? '#9D174D'
       : wedding.template_code === 'VIP-02' || wedding.template_code === 'FREE-04'
       ? '#BE185D'
       : '#E11D48';
 
+  const accentColor = wedding.settings?.primary_color || defaultAccent;
   const coupleTitle = `${wedding.groom_name} & ${wedding.bride_name}`;
+  const activeEffect =
+    wedding.settings?.global_effect ||
+    (wedding.settings?.petal_effect === false ? 'none' : 'petals');
 
   return (
     <div className="min-h-screen bg-rose-bg text-rose-dark selection:bg-rose-cherry selection:text-rose-primary relative pb-20 md:pb-0">
+      {/* Global Falling Effect customized by user */}
+      <GlobalEffectsLayer effect={activeEffect} />
+
       {/* Hidden Audio Player */}
       <audio
         ref={audioRef}
@@ -141,15 +151,16 @@ export const PublicWeddingPage: React.FC = () => {
         preload="metadata"
       />
 
-      {/* Khối 0: Màn hình mở thiệp cá nhân hóa */}
-      {!isEnvelopeOpen && (
-        <EnvelopeCover
+      {/* Màn hình Mở Thiệp (Invitation Gate) */}
+      {!isEnvelopeOpen && wedding.gate_config?.enabled !== false && (
+        <InvitationGate
           groomName={wedding.groom_name}
           brideName={wedding.bride_name}
           weddingDate={wedding.wedding_date}
-          coverImageUrl={wedding.cover_image_url}
+          defaultCoverUrl={wedding.cover_image_url}
           guestName={guestName}
-          accentColor={accentColor}
+          gateConfig={wedding.gate_config}
+          defaultAccentColor={accentColor}
           onOpen={handleOpenEnvelope}
         />
       )}
@@ -201,7 +212,7 @@ export const PublicWeddingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Wedding Invitation Content rendered by active Theme */}
+      {/* Main Wedding Invitation Content */}
       <main>
         <WeddingThemeRenderer
           wedding={wedding}
@@ -231,7 +242,7 @@ export const PublicWeddingPage: React.FC = () => {
         </p>
       </footer>
 
-      {/* Khối 1: Floating Music Player (Spinning Vinyl Disc) */}
+      {/* Floating Music Player */}
       <button
         type="button"
         onClick={toggleMusic}

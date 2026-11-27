@@ -1,17 +1,20 @@
 import React from 'react';
 import { Heart, Sparkles } from 'lucide-react';
 import { LoveStoryItem } from '../../types/database';
+import { getFontCssFamily } from '../../lib/vietnameseFonts';
 
 interface LoveStoryTimelineProps {
   stories: LoveStoryItem[];
   weddingDate: string;
   accentColor?: string;
+  headingFont?: string;
 }
 
 export const LoveStoryTimeline: React.FC<LoveStoryTimelineProps> = ({
   stories,
   weddingDate,
   accentColor = '#E11D48',
+  headingFont,
 }) => {
   const formattedDate = weddingDate.split('-').reverse().join('/');
 
@@ -54,7 +57,10 @@ export const LoveStoryTimeline: React.FC<LoveStoryTimelineProps> = ({
           <Sparkles className="w-3.5 h-3.5 mr-1.5" />
           Hành trình yêu thương
         </span>
-        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-rose-dark">
+        <h2
+          className="text-3xl sm:text-4xl font-bold text-rose-dark"
+          style={headingFont ? { fontFamily: headingFont } : undefined}
+        >
           Câu Chuyện Tình Yêu
         </h2>
         <p className="text-xs sm:text-sm text-rose-muted">
@@ -64,7 +70,6 @@ export const LoveStoryTimeline: React.FC<LoveStoryTimelineProps> = ({
 
       {/* Alternating Timeline */}
       <div className="relative">
-        {/* Vertical center line on desktop, left line on mobile */}
         <div
           className="absolute left-5 md:left-1/2 md:-translate-x-1/2 top-0 bottom-0 w-0.5 bg-rose-cherry/80"
           aria-hidden="true"
@@ -73,15 +78,20 @@ export const LoveStoryTimeline: React.FC<LoveStoryTimelineProps> = ({
         <div className="space-y-10">
           {items.map((story, idx) => {
             const isEven = idx % 2 === 0;
+            const titleFont = story.title_font
+              ? getFontCssFamily(story.title_font, 'serif')
+              : headingFont;
+            const bodyFont = story.body_font
+              ? getFontCssFamily(story.body_font, 'sans-serif')
+              : undefined;
 
             return (
               <div
-                key={idx}
+                key={story.id || idx}
                 className={`relative flex flex-col md:flex-row items-start md:items-center gap-6 ${
                   isEven ? 'md:flex-row' : 'md:flex-row-reverse'
                 }`}
               >
-                {/* Heart Node Marker */}
                 <div
                   className="absolute left-5 md:left-1/2 -translate-x-1/2 w-9 h-9 rounded-full text-white flex items-center justify-center shadow-md z-10 border-4 border-white"
                   style={{ backgroundColor: accentColor }}
@@ -89,7 +99,6 @@ export const LoveStoryTimeline: React.FC<LoveStoryTimelineProps> = ({
                   <Heart className="w-3.5 h-3.5 fill-white" />
                 </div>
 
-                {/* Story Card Side */}
                 <div
                   className={`w-full md:w-[calc(50%-2.25rem)] pl-14 md:pl-0 ${
                     isEven ? 'md:text-right' : 'md:text-left'
@@ -98,20 +107,25 @@ export const LoveStoryTimeline: React.FC<LoveStoryTimelineProps> = ({
                   <div className="bg-white rounded-3xl p-5 sm:p-6 border border-rose-border shadow-romantic hover:shadow-romantic-lg transition-all space-y-2.5">
                     <span
                       className="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-rose-surface border border-rose-cherry"
-                      style={{ color: accentColor }}
+                      style={{ color: accentColor, fontFamily: bodyFont }}
                     >
                       {story.date}
                     </span>
-                    <h3 className="font-serif text-xl font-bold text-rose-dark">
+                    <h3
+                      className="text-xl font-bold text-rose-dark"
+                      style={titleFont ? { fontFamily: titleFont } : undefined}
+                    >
                       {story.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-rose-muted leading-relaxed">
+                    <p
+                      className="text-xs sm:text-sm text-rose-muted leading-relaxed"
+                      style={bodyFont ? { fontFamily: bodyFont } : undefined}
+                    >
                       {story.description}
                     </p>
                   </div>
                 </div>
 
-                {/* Photo Side */}
                 <div className="w-full md:w-[calc(50%-2.25rem)] pl-14 md:pl-0">
                   {story.image_url && (
                     <div className="rounded-3xl overflow-hidden border border-rose-border shadow-sm aspect-[16/10] bg-rose-surface">

@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, ArrowRight, Heart, Eye, QrCode, Calendar } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 export const HeroSection: React.FC = () => {
+  const { goToCreateWedding } = useAuth();
   return (
     <section className="relative pt-10 pb-20 md:pt-16 md:pb-28 overflow-hidden">
       {/* Soft radial glow */}
@@ -31,13 +33,14 @@ export const HeroSection: React.FC = () => {
 
             {/* 2 CTA Buttons */}
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-              <Link
-                to="/kho-giao-dien"
+              <button
+                type="button"
+                onClick={() => goToCreateWedding()}
                 className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-full text-base font-semibold text-white bg-rose-primary hover:bg-rose-accent shadow-lg shadow-rose-primary/30 hover:shadow-xl hover:shadow-rose-primary/40 transition-all duration-300 hover:-translate-y-0.5"
               >
                 <Sparkles className="w-5 h-5 mr-2" />
                 Tạo thiệp miễn phí ngay
-              </Link>
+              </button>
 
               <Link
                 to="/kho-giao-dien"

@@ -24,8 +24,8 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-rose-bg text-rose-dark selection:bg-rose-cherry selection:text-rose-primary">
-      {/* Subtle Romantic Falling Petals across platform */}
-      <PetalFallEffect />
+      {/* Subtle Romantic Falling Petals across platform pages (PublicWeddingPage & Studio handle their own GlobalEffectsLayer) */}
+      {!isPublicWedding && !isEditorRoute && <PetalFallEffect />}
 
       {/* Main Navbar (hidden on standalone public wedding page) */}
       {!isPublicWedding && <Navbar user={user} onLogout={logout} />}
@@ -39,6 +39,7 @@ const AppContent: React.FC = () => {
           <Route path="/bang-gia" element={<PricingPage />} />
           <Route path="/dang-nhap" element={<AuthPage />} />
           <Route path="/quan-ly" element={<DashboardPage />} />
+          <Route path="/chinh-sua/new" element={<WeddingEditorPage />} />
           <Route path="/chinh-sua/:id" element={<WeddingEditorPage />} />
           <Route path="/thiep/:slug" element={<PublicWeddingPage />} />
 
